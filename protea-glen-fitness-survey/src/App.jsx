@@ -13,6 +13,7 @@ import {
   AlertCircle,
   Sun,
   Moon,
+  Share2,
 } from "lucide-react";
 
 const STORAGE_KEY = "protea_glen_fitness_survey_responses_v1";
@@ -1025,14 +1026,17 @@ export default function App() {
               Your response has been sent. Your feedback helps shape the future of fitness in Protea Glen.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleExportCSV}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-amber-400 text-sm font-bold transition cursor-pointer"
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  "Help shape a new fitness club in Protea Glen. Take this 5-minute survey: https://protea-glen-fitness-survey.vercel.app"
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-amber-400 text-sm font-bold transition"
               >
-                <Download className="w-4 h-4" />
-                Export Responses (CSV)
-              </button>
+                <Share2 className="w-4 h-4" />
+                Share on WhatsApp
+              </a>
               <button
                 type="button"
                 onClick={resetSurvey}
