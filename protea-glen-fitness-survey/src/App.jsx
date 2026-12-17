@@ -69,6 +69,7 @@ const EMPTY_FORM = {
   suggestions: "",
   contactName: "",
   contactInfo: "",
+  heardFrom: "",
   mayContact: false,
 };
 
@@ -166,6 +167,9 @@ export default function App() {
     if (currentStep === 5) {
       if ((form.contactName.trim() || form.contactInfo.trim()) && !form.mayContact) {
         return "Tick the box so we may contact you, or clear your contact details.";
+      }
+      if (!form.heardFrom) {
+        return "Please tell us how you heard about this survey.";
       }
       if (!form.earlyBird) {
         return "Please let us know if you would sign up for an early-bird membership.";
@@ -393,7 +397,7 @@ export default function App() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8 text-xs">
               <div className={`border rounded-xl p-3.5 ${subCardBg}`}>
                 <p style={{ color: headingColor }} className={`font-bold mb-1 ${headingText}`}>
-                  23 Quick Questions
+                  24 Quick Questions
                 </p>
                 <p className={mutedText}>Organized into 5 simple sections.</p>
               </div>
@@ -861,6 +865,15 @@ export default function App() {
                 />
                 You may contact me about the club opening.
               </label>
+            </QuestionBlock>
+
+            <QuestionBlock label="24. How did you hear about this survey?" required darkMode={darkMode}>
+              <RadioGrid
+                options={["WhatsApp", "QR code", "Word of mouth", "Other"]}
+                value={form.heardFrom}
+                onChange={(v) => updateField("heardFrom", v)}
+                darkMode={darkMode}
+              />
             </QuestionBlock>
           </div>
         )}
