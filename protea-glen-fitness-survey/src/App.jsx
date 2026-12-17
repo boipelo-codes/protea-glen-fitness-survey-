@@ -5,18 +5,14 @@ import {
   ArrowUp,
   ArrowDown,
   CheckCircle2,
-  Download,
-  BarChart3,
   RotateCcw,
   Dumbbell,
-  X,
   AlertCircle,
   Sun,
   Moon,
   Share2,
 } from "lucide-react";
 
-const STORAGE_KEY = "protea_glen_fitness_survey_responses_v1";
 const THEME_KEY = "protea_glen_fitness_survey_theme_v1";
 
 const AREAS = [
@@ -81,8 +77,6 @@ export default function App() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [responses, setResponses] = useState([]);
-  const [showResultsModal, setShowResultsModal] = useState(false);
 
   useEffect(() => {
     try {
@@ -101,15 +95,6 @@ export default function App() {
       // ignore storage errors
     }
   }, [darkMode]);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setResponses(JSON.parse(saved));
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -240,97 +225,9 @@ export default function App() {
       return;
     }
 
-    const updated = [newEntry, ...responses];
-    setResponses(updated);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // ignore storage errors
-    }
     setSending(false);
     setStep(6);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleExportCSV = () => {
-    if (responses.length === 0) return;
-    const headers = [
-      "ID",
-      "Submitted At",
-      "Live/Work in Protea Glen",
-      "Area",
-      "Age Group",
-      "Gender",
-      "Employment Status",
-      "Monthly Income",
-      "Exercise Frequency",
-      "Current Exercise Locations",
-      "Current Gym & Travel Time",
-      "Current Monthly Spend",
-      "Likes/Dislikes Current Option",
-      "Interest Level (1-5)",
-      "Usage Reasons",
-      "Preferred Training Time",
-      "Willing to Pay",
-      "Preferred Payment Option",
-      "Barriers to Joining",
-      "Priority Ranking (1-8)",
-      "Early/Late Hours Preference",
-      "Women-Only Preference",
-      "Early-Bird Sign Up",
-      "Suggestions",
-      "Contact Name",
-      "Contact Info",
-    ];
-
-    const escapeCSV = (val) => {
-      const str = Array.isArray(val) ? val.join(" | ") : String(val ?? "");
-      return `"${str.replace(/"/g, '""')}"`;
-    };
-
-    const rows = responses.map((r) =>
-      [
-        r.id,
-        r.submittedAt,
-        r.liveWork,
-        r.area,
-        r.ageGroup,
-        r.gender,
-        r.employment,
-        r.income,
-        r.exerciseFrequency,
-        r.exerciseLocations,
-        r.currentGymDetails,
-        r.currentSpend,
-        r.currentLikesDislikes,
-        r.interestLevel,
-        r.usageReasons,
-        r.trainingTime,
-        r.willingToPay,
-        r.paymentOption,
-        r.barriers,
-        r.priorities.map((p, i) => `${i + 1}. ${p}`).join(" | "),
-        r.extendedHours,
-        r.womenOnly,
-        r.earlyBird,
-        r.suggestions,
-        r.contactName,
-        r.contactInfo,
-      ]
-        .map(escapeCSV)
-        .join(",")
-    );
-
-    const csvContent = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", `protea-glen-fitness-survey-${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
   };
 
   const resetSurvey = () => {
@@ -407,18 +304,6 @@ export default function App() {
               <span className="hidden sm:inline">{darkMode ? "Light" : "Dark"}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setShowResultsModal(true)}
-              className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer ${
-                darkMode
-                  ? "bg-neutral-900 border-neutral-700 hover:border-amber-400 text-neutral-200"
-                  : "bg-neutral-950 border-neutral-950 hover:bg-neutral-800 text-white"
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5 text-amber-400" />
-              <span>Results ({responses.length})</span>
-            </button>
           </div>
         </div>
 
@@ -1054,68 +939,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Results Modal */}
-      {showResultsModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-          <div
-            className={`border rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 sm:p-6 ${
-              darkMode ? "bg-neutral-900 border-neutral-700" : "bg-white border-neutral-200"
-            }`}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 style={{ color: headingColor }} className={`text-lg font-extrabold ${headingText}`}>
-                Saved Responses ({responses.length})
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowResultsModal(false)}
-                className={`p-1.5 rounded-lg cursor-pointer ${
-                  darkMode ? "hover:bg-neutral-800 text-neutral-400" : "hover:bg-neutral-100 text-neutral-600"
-                }`}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            {responses.length === 0 ? (
-              <p className={`text-sm py-8 text-center ${mutedText}`}>
-                No responses submitted yet on this browser.
-              </p>
-            ) : (
-              <>
-                <div className="space-y-2.5 mb-5 max-h-72 overflow-y-auto pr-1">
-                  {responses.map((r) => (
-                    <div
-                      key={r.id}
-                      className={`border rounded-xl p-3 text-xs flex items-start sm:items-center justify-between gap-2 ${subCardBg}`}
-                    >
-                      <div>
-                        <p style={{ color: headingColor }} className={`font-bold ${headingText}`}>
-                          {r.area || "Unknown area"} • {r.ageGroup}
-                        </p>
-                        <p className={`mt-0.5 ${mutedText}`}>
-                          Interest: {r.interestLevel}/5 • Budget: {r.willingToPay} • Early-bird: {r.earlyBird}
-                        </p>
-                      </div>
-                      <span className={`text-[10px] shrink-0 ${mutedText}`}>
-                        {new Date(r.submittedAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleExportCSV}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-amber-400 text-sm font-bold transition cursor-pointer"
-                >
-                  <Download className="w-4 h-4" />
-                  Download All as CSV
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
