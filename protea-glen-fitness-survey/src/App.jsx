@@ -69,6 +69,7 @@ const EMPTY_FORM = {
   suggestions: "",
   contactName: "",
   contactInfo: "",
+  mayContact: false,
 };
 
 export default function App() {
@@ -134,6 +135,9 @@ export default function App() {
 
   const validateStep = (currentStep) => {
     if (currentStep === 1) {
+      if (form.ageGroup === "Under 18") {
+        return "Sorry, this survey is only for people aged 18 and older.";
+      }
       if (!form.liveWork || !form.area.trim() || !form.ageGroup || !form.gender || !form.employment) {
         return "Please complete all required fields in Section 1 (Monthly income is optional).";
       }
@@ -160,6 +164,9 @@ export default function App() {
       }
     }
     if (currentStep === 5) {
+      if ((form.contactName.trim() || form.contactInfo.trim()) && !form.mayContact) {
+        return "Tick the box so we may contact you, or clear your contact details.";
+      }
       if (!form.earlyBird) {
         return "Please let us know if you would sign up for an early-bird membership.";
       }
@@ -203,6 +210,7 @@ export default function App() {
       usageReasons: form.usageReasons.join(", "),
       barriers: form.barriers.join(", "),
       priorities: form.priorities.map((p, i) => `${i + 1}. ${p}`).join(", "),
+      mayContact: form.mayContact ? "Yes" : "No",
       access_key: import.meta.env.VITE_WEB3FORMS_KEY,
       subject: "New Protea Glen fitness survey response",
     };
@@ -380,7 +388,7 @@ export default function App() {
               </span>
             </h2>
             <p className={`text-sm sm:text-base leading-relaxed mb-6 ${bodyText}`}>
-              Thank you for taking part! We are researching whether a new fitness club would be useful to the Protea Glen community. Your answers are confidential and will only be used for research.
+              Thank you for taking part! We are researching whether a new fitness club would be useful to the Protea Glen community. Your answers are confidential and are used for this research.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8 text-xs">
               <div className={`border rounded-xl p-3.5 ${subCardBg}`}>
@@ -402,6 +410,9 @@ export default function App() {
                 <p className={mutedText}>Influence hours, pricing &amp; facilities.</p>
               </div>
             </div>
+            <p className={`text-xs leading-relaxed mb-6 ${mutedText}`}>
+              For ages 18 and older. New Gen Fitness Club collects your answers to research a possible fitness club. They are sent by email using Web3Forms. We will only contact you about the club if you agree at the end. To see or delete your information, email newgenfitnessclub@outlook.com.
+            </p>
             <button
               type="button"
               onClick={() => setStep(1)}
@@ -841,6 +852,15 @@ export default function App() {
                   className={`w-full border rounded-xl px-4 py-3 text-sm outline-none transition ${inputStyle}`}
                 />
               </div>
+              <label className={`flex items-start gap-2 text-sm ${bodyText}`}>
+                <input
+                  type="checkbox"
+                  checked={form.mayContact}
+                  onChange={(e) => updateField("mayContact", e.target.checked)}
+                  className="mt-1"
+                />
+                You may contact me about the club opening.
+              </label>
             </QuestionBlock>
           </div>
         )}
