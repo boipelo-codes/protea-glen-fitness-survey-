@@ -79,6 +79,7 @@ export default function App() {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
   const [responses, setResponses] = useState([]);
   const [showResultsModal, setShowResultsModal] = useState(false);
 
@@ -197,17 +198,47 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const validationError = validateStep(5);
     if (validationError) {
       setError(validationError);
       return;
     }
+
     const newEntry = {
       id: `PG-${Date.now()}`,
       submittedAt: new Date().toISOString(),
       ...form,
     };
+
+    const payload = {
+      ...newEntry,
+      exerciseLocations: form.exerciseLocations.join(", "),
+      usageReasons: form.usageReasons.join(", "),
+      barriers: form.barriers.join(", "),
+      priorities: form.priorities.map((p, i) => `${i + 1}. ${p}`).join(", "),
+      access_key: import.meta.env.VITE_WEB3FORMS_KEY,
+      subject: "New Protea Glen fitness survey response",
+    };
+
+    setSending(true);
+    setError("");
+
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+    } catch (err) {
+      console.error(err);
+      setError("We couldn't send your response. Check your connection and try again.");
+      setSending(false);
+      return;
+    }
+
     const updated = [newEntry, ...responses];
     setResponses(updated);
     try {
@@ -215,6 +246,7 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
+    setSending(false);
     setStep(6);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -970,10 +1002,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-neutral-950 border border-amber-500 text-sm font-extrabold transition cursor-pointer"
+                disabled={sending}
+                className="inline-flex items-center gap-2 px-6 sm:px-7 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-neutral-950 border border-amber-500 text-sm font-extrabold transition cursor-pointer disabled:opacity-50"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                Submit Survey
+                {sending ? "Sending..." : "Submit Survey"}
               </button>
             )}
           </div>
@@ -989,7 +1022,7 @@ export default function App() {
               Thank you for your time!
             </h2>
             <p className={`text-sm sm:text-base max-w-md mx-auto mb-8 ${mutedText}`}>
-              Your response has been saved locally on this device. Your feedback helps shape the future of fitness in Protea Glen.
+              Your response has been sent. Your feedback helps shape the future of fitness in Protea Glen.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
